@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import SignUpPage from './SignUpPage';
+import SignUpComplete from './SignUpComplete';
+import type { UserData } from './SignUpPage';
 
 // 상품 데이터
 const products = [
@@ -13,6 +16,8 @@ const products = [
 ];
 
 const categories = ['전체', '의류', '신발', '가방', '액세서리'];
+
+type PageType = 'home' | 'signup' | 'signup-complete';
 
 function formatPrice(price: number) {
   return price.toLocaleString() + '원';
@@ -39,7 +44,6 @@ function ProductCard({ product, onAddToCart }: { product: typeof products[0]; on
 
   return (
     <div className="group bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700">
-      {/* 상품 이미지 영역 */}
       <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 p-8 flex items-center justify-center h-52">
         <span className="text-7xl group-hover:scale-110 transition-transform duration-300">{product.emoji}</span>
         {product.badge && (
@@ -63,8 +67,6 @@ function ProductCard({ product, onAddToCart }: { product: typeof products[0]; on
           <i className="fas fa-cart-plus"></i>
         </button>
       </div>
-
-      {/* 상품 정보 */}
       <div className="p-4">
         <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{product.category}</p>
         <h3 className="font-semibold text-gray-800 dark:text-white mb-2 truncate">{product.name}</h3>
@@ -82,6 +84,8 @@ function ProductCard({ product, onAddToCart }: { product: typeof products[0]; on
 }
 
 export default function App() {
+  const [currentPage, setCurrentPage] = useState<PageType>('home');
+  const [signedUpUser, setSignedUpUser] = useState<UserData | null>(null);
   const [cart, setCart] = useState<typeof products>([]);
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [showCart, setShowCart] = useState(false);
@@ -103,6 +107,22 @@ export default function App() {
 
   const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
 
+  const handleSignUp = (userData: UserData) => {
+    setSignedUpUser(userData);
+    setCurrentPage('signup-complete');
+  };
+
+  // 회원가입 페이지
+  if (currentPage === 'signup') {
+    return <SignUpPage onClose={() => setCurrentPage('home')} onSignUp={handleSignUp} />;
+  }
+
+  // 회원가입 완료 페이지
+  if (currentPage === 'signup-complete' && signedUpUser) {
+    return <SignUpComplete userData={signedUpUser} onGoHome={() => setCurrentPage('home')} />;
+  }
+
+  // 메인 쇼핑몰 페이지
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* 상단 배너 */}
@@ -114,7 +134,7 @@ export default function App() {
       <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           {/* 로고 */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setCurrentPage('home')}>
             <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
               <i className="fas fa-store text-white text-lg"></i>
             </div>
@@ -142,9 +162,22 @@ export default function App() {
             <button className="hidden sm:block text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors">
               <i className="fas fa-heart text-xl"></i>
             </button>
-            <button className="hidden sm:block text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors">
-              <i className="fas fa-user text-xl"></i>
-            </button>
+            {signedUpUser ? (
+              <div className="hidden sm:flex items-center gap-2">
+                <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                  <i className="fas fa-user text-blue-500 text-sm"></i>
+                </div>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{signedUpUser.name}님</span>
+              </div>
+            ) : (
+              <button
+                onClick={() => setCurrentPage('signup')}
+                className="hidden sm:flex items-center gap-1.5 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors"
+              >
+                <i className="fas fa-user-plus text-xs"></i>
+                회원가입
+              </button>
+            )}
             <button
               onClick={() => setShowCart(!showCart)}
               className="relative text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors"
@@ -168,7 +201,7 @@ export default function App() {
               ✨ 2026 봄 시즌 신상
             </span>
             <h2 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">
-              당신의 스일을<br />
+              당신의 스타일을<br />
               <span className="text-yellow-300">더 특별하게</span>
             </h2>
             <p className="text-white/80 text-lg mb-8">
@@ -179,8 +212,11 @@ export default function App() {
               <button className="bg-white text-blue-600 px-8 py-3 rounded-full font-bold hover:bg-yellow-300 hover:text-gray-900 transition-all shadow-lg">
                 쇼핑 시작하기
               </button>
-              <button className="border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-blue-600 transition-all">
-                신상 보기
+              <button
+                onClick={() => setCurrentPage('signup')}
+                className="border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-blue-600 transition-all"
+              >
+                회원가입
               </button>
             </div>
           </div>
@@ -258,7 +294,10 @@ export default function App() {
             <span className="text-4xl mb-3 block">🎁</span>
             <h4 className="text-2xl font-bold mb-2">신규 회원 혜택</h4>
             <p className="text-white/80 mb-4">가입 즉시 5,000원 쿠폰 + 무료배송</p>
-            <button className="bg-white text-green-500 px-6 py-2 rounded-full font-bold hover:bg-green-100 transition-colors">
+            <button
+              onClick={() => setCurrentPage('signup')}
+              className="bg-white text-green-500 px-6 py-2 rounded-full font-bold hover:bg-green-100 transition-colors"
+            >
               가입하기 →
             </button>
           </div>
@@ -326,7 +365,6 @@ export default function App() {
         <div className="fixed inset-0 z-50">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowCart(false)}></div>
           <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-gray-800 shadow-2xl flex flex-col">
-            {/* 장바구니 헤더 */}
             <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700">
               <h3 className="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
                 <i className="fas fa-shopping-cart text-blue-500"></i>
@@ -337,8 +375,6 @@ export default function App() {
                 <i className="fas fa-times text-gray-500"></i>
               </button>
             </div>
-
-            {/* 장바구니 목록 */}
             <div className="flex-1 overflow-y-auto p-5">
               {cart.length === 0 ? (
                 <div className="text-center py-16">
@@ -365,8 +401,6 @@ export default function App() {
                 </div>
               )}
             </div>
-
-            {/* 장바구니 하단 (결제) */}
             {cart.length > 0 && (
               <div className="border-t border-gray-200 dark:border-gray-700 p-5">
                 <div className="flex justify-between items-center mb-4">
