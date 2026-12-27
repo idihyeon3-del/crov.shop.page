@@ -5,15 +5,17 @@ import type { UserData } from './SignUpPage';
 
 // 상품 데이터
 const products = [
-  { id: 1, name: '미니멀 가죽 지갑', price: 49000, originalPrice: 65000, category: '액세서리', emoji: '👛', badge: 'BEST', rating: 4.8, reviews: 124 },
-  { id: 2, name: '오버핏 코튼 티셔츠', price: 29000, originalPrice: null, category: '의류', emoji: '👕', badge: 'NEW', rating: 4.5, reviews: 89 },
-  { id: 3, name: '와이드 데님 팬츠', price: 59000, originalPrice: 79000, category: '의류', emoji: '👖', badge: 'SALE', rating: 4.7, reviews: 203 },
-  { id: 6, name: '실버 체인 목걸이', price: 35000, originalPrice: null, category: '액세서리', emoji: '📿', badge: 'NEW', rating: 4.4, reviews: 67 },
-  { id: 7, name: '울 블렌드 코트', price: 159000, originalPrice: 199000, category: '의류', emoji: '🧥', badge: 'BEST', rating: 4.8, reviews: 278 },
-  { id: 8, name: '선글라스 클래식', price: 42000, originalPrice: null, category: '액세서리', emoji: '🕶️', badge: null, rating: 4.3, reviews: 91 },
+  { id: 1, name: '오버핏 코튼 티셔츠', price: 29000, originalPrice: null, category: '의류', emoji: '👕', badge: 'NEW', rating: 4.5, reviews: 89 },
+  { id: 2, name: '와이드 데님 팬츠', price: 59000, originalPrice: 79000, category: '의류', emoji: '👖', badge: 'SALE', rating: 4.7, reviews: 203 },
+  { id: 3, name: '울 블렌드 코트', price: 159000, originalPrice: 199000, category: '의류', emoji: '🧥', badge: 'BEST', rating: 4.8, reviews: 278 },
+  { id: 4, name: '운동복 세트', price: 45000, originalPrice: 55000, category: '의류', emoji: '🏃', badge: 'BEST', rating: 4.6, reviews: 156 },
+  { id: 5, name: '땀복 상하의 세트', price: 39000, originalPrice: null, category: '의류', emoji: '💦', badge: 'NEW', rating: 4.4, reviews: 98 },
+  { id: 6, name: '손목 보호대', price: 15000, originalPrice: null, category: '보호대', emoji: '🤜', badge: 'BEST', rating: 4.7, reviews: 234 },
+  { id: 7, name: '발목 보호대', price: 18000, originalPrice: 22000, category: '보호대', emoji: '🦶', badge: 'SALE', rating: 4.8, reviews: 189 },
+  { id: 8, name: '스포츠 테이핑', price: 12000, originalPrice: null, category: '보호대', emoji: '🩹', badge: 'NEW', rating: 4.5, reviews: 145 },
 ];
 
-const categories = ['전체', '의류', '액세서리'];
+const categories = ['전체', '의류', '보호대'];
 
 type PageType = 'home' | 'signup' | 'signup-complete';
 
@@ -239,7 +241,7 @@ export default function App() {
             >
               {cat === '전체' && '🏷️ '}
               {cat === '의류' && '👕 '}
-              {cat === '액세서리' && '💎 '}
+              {cat === '보호대' && '🩹 '}
               {cat}
             </button>
           ))}
