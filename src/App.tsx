@@ -1,327 +1,386 @@
 import { useState } from 'react';
 
-type OSType = 'windows' | 'macos' | 'linux';
+// 상품 데이터
+const products = [
+  { id: 1, name: '미니멀 가죽 지갑', price: 49000, originalPrice: 65000, category: '액세서리', emoji: '👛', badge: 'BEST', rating: 4.8, reviews: 124 },
+  { id: 2, name: '오버핏 코튼 티셔츠', price: 29000, originalPrice: null, category: '의류', emoji: '👕', badge: 'NEW', rating: 4.5, reviews: 89 },
+  { id: 3, name: '와이드 데님 팬츠', price: 59000, originalPrice: 79000, category: '의류', emoji: '👖', badge: 'SALE', rating: 4.7, reviews: 203 },
+  { id: 4, name: '클래식 스니커즈', price: 89000, originalPrice: null, category: '신발', emoji: '👟', badge: null, rating: 4.9, reviews: 312 },
+  { id: 5, name: '캔버스 백팩', price: 45000, originalPrice: 55000, category: '가방', emoji: '🎒', badge: 'SALE', rating: 4.6, reviews: 156 },
+  { id: 6, name: '실버 체인 목걸이', price: 35000, originalPrice: null, category: '액세서리', emoji: '📿', badge: 'NEW', rating: 4.4, reviews: 67 },
+  { id: 7, name: '울 블렌드 코트', price: 159000, originalPrice: 199000, category: '의류', emoji: '🧥', badge: 'BEST', rating: 4.8, reviews: 278 },
+  { id: 8, name: '선글라스 클래식', price: 42000, originalPrice: null, category: '액세서리', emoji: '🕶️', badge: null, rating: 4.3, reviews: 91 },
+];
 
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
+const categories = ['전체', '의류', '신발', '가방', '액세서리'];
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+function formatPrice(price: number) {
+  return price.toLocaleString() + '원';
+}
 
+function StarRating({ rating }: { rating: number }) {
   return (
-    <button
-      onClick={handleCopy}
-      className="ml-2 px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded transition-colors flex items-center gap-1 shrink-0"
-    >
-      {copied ? (
-        <>
-          <i className="fas fa-check"></i> 복사됨!
-        </>
-      ) : (
-        <>
-          <i className="fas fa-copy"></i> 복사
-        </>
-      )}
-    </button>
+    <div className="flex items-center gap-1">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <i
+          key={star}
+          className={`fas fa-star text-xs ${star <= Math.round(rating) ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'}`}
+        ></i>
+      ))}
+      <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">{rating}</span>
+    </div>
   );
 }
 
-function CommandBlock({ command, description }: { command: string; description?: string }) {
+function ProductCard({ product, onAddToCart }: { product: typeof products[0]; onAddToCart: (product: typeof products[0]) => void }) {
+  const discount = product.originalPrice
+    ? Math.round((1 - product.price / product.originalPrice) * 100)
+    : 0;
+
   return (
-    <div className="my-3">
-      {description && <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{description}</p>}
-      <div className="flex items-center bg-gray-900 text-green-400 rounded-lg p-3 font-mono text-sm overflow-x-auto">
-        <span className="text-gray-500 mr-2 select-none">$</span>
-        <code className="flex-1">{command}</code>
-        <CopyButton text={command} />
+    <div className="group bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700">
+      {/* 상품 이미지 영역 */}
+      <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 p-8 flex items-center justify-center h-52">
+        <span className="text-7xl group-hover:scale-110 transition-transform duration-300">{product.emoji}</span>
+        {product.badge && (
+          <span className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold text-white ${
+            product.badge === 'SALE' ? 'bg-red-500' :
+            product.badge === 'NEW' ? 'bg-green-500' :
+            'bg-blue-500'
+          }`}>
+            {product.badge}
+          </span>
+        )}
+        {discount > 0 && (
+          <span className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+            -{discount}%
+          </span>
+        )}
+        <button
+          onClick={() => onAddToCart(product)}
+          className="absolute bottom-3 right-3 w-10 h-10 bg-blue-500 hover:bg-blue-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 shadow-lg"
+        >
+          <i className="fas fa-cart-plus"></i>
+        </button>
       </div>
-    </div>
-  );
-}
 
-function StepCard({
-  number,
-  title,
-  children,
-  tip,
-}: {
-  number: number;
-  title: string;
-  children: React.ReactNode;
-  tip?: string;
-}) {
-  return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-700">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg">
-          {number}
+      {/* 상품 정보 */}
+      <div className="p-4">
+        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{product.category}</p>
+        <h3 className="font-semibold text-gray-800 dark:text-white mb-2 truncate">{product.name}</h3>
+        <StarRating rating={product.rating} />
+        <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">({product.reviews}개 리뷰)</p>
+        <div className="flex items-center gap-2">
+          <span className="text-lg font-bold text-gray-900 dark:text-white">{formatPrice(product.price)}</span>
+          {product.originalPrice && (
+            <span className="text-sm text-gray-400 line-through">{formatPrice(product.originalPrice)}</span>
+          )}
         </div>
-        <h3 className="text-xl font-bold text-gray-800 dark:text-white">{title}</h3>
       </div>
-      <div className="pl-2">{children}</div>
-      {tip && (
-        <div className="mt-4 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-3 rounded">
-          <p className="text-sm text-yellow-800 dark:text-yellow-200">
-            <i className="fas fa-lightbulb mr-1"></i> <strong>팁:</strong> {tip}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function WindowsGuide() {
-  return (
-    <div>
-      <StepCard number={1} title="winget으로 설치 (추천)" tip="winget이 없다면 Microsoft Store에서 'App Installer'를 검색해서 설치하세요.">
-        <p className="text-gray-700 dark:text-gray-300 mb-2">
-          Windows 터미널(또는 PowerShell)을 열고 아래 명령어를 입력하세요:
-        </p>
-        <CommandBlock command="winget install --id GitHub.cli" />
-      </StepCard>
-
-      <StepCard number={2} title="설치 확인" tip="새 터미널 창을 열어야 gh 명령어를 인식할 수 있어요!">
-        <p className="text-gray-700 dark:text-gray-300 mb-2">
-          설치가 끝난 후, <strong>새 터미널 창</strong>을 열고:
-        </p>
-        <CommandBlock command="gh --version" description="버전이 나오면 성공적으로 설치된 거예요!" />
-      </StepCard>
-    </div>
-  );
-}
-
-function MacGuide() {
-  return (
-    <div>
-      <StepCard number={1} title="Homebrew로 설치 (추천)" tip="Homebrew가 설치되어 있지 않다면 터미널에 아래를 먼저 실행: /bin/bash -c &quot;$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)&quot;">
-        <p className="text-gray-700 dark:text-gray-300 mb-2">
-          터미널(Terminal)을 열고 아래 명령어를 입력하세요:
-        </p>
-        <CommandBlock command="brew install gh" />
-      </StepCard>
-
-      <StepCard number={2} title="설치 확인">
-        <p className="text-gray-700 dark:text-gray-300 mb-2">
-          설치가 완료되면 확인합니다:
-        </p>
-        <CommandBlock command="gh --version" description="버전 정보가 나오면 성공!" />
-      </StepCard>
-    </div>
-  );
-}
-
-function LinuxGuide() {
-  return (
-    <div>
-      <StepCard number={1} title="Ubuntu/Debian에 설치">
-        <p className="text-gray-700 dark:text-gray-300 mb-2">
-          터미널을 열고 아래 명령어들을 순서대로 입력하세요:
-        </p>
-        <CommandBlock
-          command='curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg'
-          description="1단계: GitHub의 공식 키 추가"
-        />
-        <CommandBlock
-          command='echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null'
-          description="2단계: 저장소 추가"
-        />
-        <CommandBlock command="sudo apt update && sudo apt install gh -y" description="3단계: 설치 실행" />
-      </StepCard>
-
-      <StepCard number={2} title="설치 확인">
-        <CommandBlock command="gh --version" />
-      </StepCard>
     </div>
   );
 }
 
 export default function App() {
-  const [os, setOs] = useState<OSType>('windows');
+  const [cart, setCart] = useState<typeof products>([]);
+  const [selectedCategory, setSelectedCategory] = useState('전체');
+  const [showCart, setShowCart] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredProducts = products.filter((p) => {
+    const matchCategory = selectedCategory === '전체' || p.category === selectedCategory;
+    const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCategory && matchSearch;
+  });
+
+  const addToCart = (product: typeof products[0]) => {
+    setCart([...cart, product]);
+  };
+
+  const removeFromCart = (index: number) => {
+    setCart(cart.filter((_, i) => i !== index));
+  };
+
+  const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 py-8 px-4">
-      <div className="max-w-3xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-900 dark:bg-gray-700 rounded-full mb-4">
-            <i className="fab fa-github text-white text-4xl"></i>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white mb-2">
-            GitHub CLI (gh) 설치 & 로그인 가이드
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-lg">
-            초보자도 쉽게 따라할 수 있는 단계별 안내 🚀
-          </p>
-        </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      {/* 상단 배너 */}
+      <div className="bg-gray-900 text-white text-center py-2 text-sm">
+        <p>🎉 신규 회원 10% 할인 쿠폰 | 무료배송 이벤트 진행중!</p>
+      </div>
 
-        {/* OS Selector */}
-        <div className="flex justify-center gap-2 mb-8 flex-wrap">
-          {([
-            { id: 'windows' as OSType, label: 'Windows', icon: 'fab fa-windows' },
-            { id: 'macos' as OSType, label: 'macOS', icon: 'fab fa-apple' },
-            { id: 'linux' as OSType, label: 'Linux', icon: 'fab fa-linux' },
-          ]).map((item) => (
+      {/* 헤더 */}
+      <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+          {/* 로고 */}
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+              <i className="fas fa-store text-white text-lg"></i>
+            </div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              MyShop
+            </h1>
+          </div>
+
+          {/* 검색바 */}
+          <div className="hidden md:flex flex-1 max-w-md mx-8">
+            <div className="relative w-full">
+              <input
+                type="text"
+                placeholder="검색어를 입력하세요..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              <i className="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+          </div>
+
+          {/* 우측 메뉴 */}
+          <div className="flex items-center gap-4">
+            <button className="hidden sm:block text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors">
+              <i className="fas fa-heart text-xl"></i>
+            </button>
+            <button className="hidden sm:block text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors">
+              <i className="fas fa-user text-xl"></i>
+            </button>
             <button
-              key={item.id}
-              onClick={() => setOs(item.id)}
-              className={`px-5 py-3 rounded-lg font-medium transition-all flex items-center gap-2 ${
-                os === item.id
-                  ? 'bg-blue-500 text-white shadow-lg scale-105'
-                  : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 shadow'
+              onClick={() => setShowCart(!showCart)}
+              className="relative text-gray-600 dark:text-gray-300 hover:text-blue-500 transition-colors"
+            >
+              <i className="fas fa-shopping-cart text-xl"></i>
+              {cart.length > 0 && (
+                <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
+                  {cart.length}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* 히어로 배너 */}
+      <section className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white">
+        <div className="max-w-7xl mx-auto px-4 py-16 md:py-24 flex items-center">
+          <div className="max-w-xl">
+            <span className="inline-block bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-medium mb-4">
+              ✨ 2026 봄 시즌 신상
+            </span>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">
+              당신의 스일을<br />
+              <span className="text-yellow-300">더 특별하게</span>
+            </h2>
+            <p className="text-white/80 text-lg mb-8">
+              엄선된 트렌디한 아이템들을 만나보세요.<br />
+              지금 구매하면 무료배송 + 10% 할인!
+            </p>
+            <div className="flex gap-3 flex-wrap">
+              <button className="bg-white text-blue-600 px-8 py-3 rounded-full font-bold hover:bg-yellow-300 hover:text-gray-900 transition-all shadow-lg">
+                쇼핑 시작하기
+              </button>
+              <button className="border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-blue-600 transition-all">
+                신상 보기
+              </button>
+            </div>
+          </div>
+          <div className="hidden lg:flex text-9xl ml-auto opacity-80">
+            🛍️
+          </div>
+        </div>
+      </section>
+
+      {/* 카테고리 */}
+      <section className="max-w-7xl mx-auto px-4 py-8">
+        <div className="flex items-center gap-3 overflow-x-auto pb-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-5 py-2.5 rounded-full font-medium whitespace-nowrap transition-all ${
+                selectedCategory === cat
+                  ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30'
+                  : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'
               }`}
             >
-              <i className={item.icon}></i>
-              {item.label}
+              {cat === '전체' && '🏷️ '}
+              {cat === '의류' && '👕 '}
+              {cat === '신발' && '👟 '}
+              {cat === '가방' && '🎒 '}
+              {cat === '액세서리' && '💎 '}
+              {cat}
             </button>
           ))}
         </div>
+      </section>
 
-        {/* Part 1: Installation */}
-        <div className="mb-4">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold">
-              PART 1
-            </span>
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-white">설치하기</h2>
-          </div>
-          {os === 'windows' && <WindowsGuide />}
-          {os === 'macos' && <MacGuide />}
-          {os === 'linux' && <LinuxGuide />}
-        </div>
-
-        {/* Part 2: Login */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="bg-purple-500 text-white px-3 py-1 rounded-full text-sm font-bold">
-              PART 2
-            </span>
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-white">GitHub 계정으로 로그인하기</h2>
-          </div>
-
-          <StepCard number={1} title="로그인 명령어 실행" tip="터미널에서 아래 명령어를 복사해서 붙여넣으세요!">
-            <p className="text-gray-700 dark:text-gray-300 mb-2">
-              터미널을 열고 아래 명령어를 입력하세요:
-            </p>
-            <CommandBlock command="gh auth login" />
-          </StepCard>
-
-          <StepCard number={2} title="계정 유형 선택">
-            <p className="text-gray-700 dark:text-gray-300 mb-3">
-              아래와 같은 질문이 나오면 <strong>화살표 키 ↑↓</strong>로 선택하고 <strong>Enter</strong>를 누르세요:
-            </p>
-            <div className="bg-gray-900 text-gray-300 rounded-lg p-4 font-mono text-sm space-y-1">
-              <p>? What account do you want to log into?</p>
-              <p className="text-green-400">❯ GitHub.com ← 이걸 선택하세요!</p>
-              <p>&nbsp; GitHub Enterprise Server</p>
-            </div>
-          </StepCard>
-
-          <StepCard number={3} title="인증 방식 선택">
-            <p className="text-gray-700 dark:text-gray-300 mb-3">
-              다음 질문에서는 <strong>HTTPS</strong>를 선택하세요:
-            </p>
-            <div className="bg-gray-900 text-gray-300 rounded-lg p-4 font-mono text-sm space-y-1">
-              <p>? What is your preferred protocol for Git operations on this host?</p>
-              <p className="text-green-400">❯ HTTPS ← 이걸 선택하세요!</p>
-              <p>&nbsp; SSH</p>
-            </div>
-          </StepCard>
-
-          <StepCard number={4} title="Git 자격 증명 설정">
-            <p className="text-gray-700 dark:text-gray-300 mb-3">
-              Git 자격 증명을 gh로 설정할지 물어봅니다:
-            </p>
-            <div className="bg-gray-900 text-gray-300 rounded-lg p-4 font-mono text-sm space-y-1">
-              <p>? Authenticate Git with your GitHub credentials?</p>
-              <p className="text-green-400">❯ Yes ← Yes를 선택하세요!</p>
-              <p>&nbsp; No</p>
-            </div>
-          </StepCard>
-
-          <StepCard number={5} title="로그인 방법 선택" tip="브라우저 로그인이 가장 쉬워요!">
-            <p className="text-gray-700 dark:text-gray-300 mb-3">
-              로그인 방법을 선택합니다:
-            </p>
-            <div className="bg-gray-900 text-gray-300 rounded-lg p-4 font-mono text-sm space-y-1">
-              <p>? How would you like to authenticate GitHub CLI?</p>
-              <p className="text-green-400">❯ Login with a web browser ← 추천! 이걸 선택하세요!</p>
-              <p>&nbsp; Paste an authentication token</p>
-            </div>
-          </StepCard>
-
-          <StepCard number={6} title="브라우저에서 인증 완료" tip="브라우저가 자동으로 열려요! GitHub에 로그인되어 있는지 확인하세요.">
-            <p className="text-gray-700 dark:text-gray-300 mb-3">
-              터미널에 <strong>일회용 코드</strong>가 표시됩니다:
-            </p>
-            <div className="bg-gray-900 text-gray-300 rounded-lg p-4 font-mono text-sm">
-              <p>! First copy your one-time code: <span className="text-yellow-400 font-bold">XXXX-XXXX</span></p>
-              <p>Press Enter to open github.com in your browser...</p>
-            </div>
-            <div className="mt-4 space-y-2">
-              <p className="text-gray-700 dark:text-gray-300">
-                <span className="inline-flex items-center justify-center w-6 h-6 bg-blue-500 text-white rounded-full text-xs font-bold mr-2">1</span>
-                코드를 <strong>복사</strong>하세요 (Ctrl+C)
-              </p>
-              <p className="text-gray-700 dark:text-gray-300">
-                <span className="inline-flex items-center justify-center w-6 h-6 bg-blue-500 text-white rounded-full text-xs font-bold mr-2">2</span>
-                <strong>Enter</strong>를 누르면 브라우저가 열립니다
-              </p>
-              <p className="text-gray-700 dark:text-gray-300">
-                <span className="inline-flex items-center justify-center w-6 h-6 bg-blue-500 text-white rounded-full text-xs font-bold mr-2">3</span>
-                브라우저에서 코드를 <strong>붙여넣기</strong> (Ctrl+V)
-              </p>
-              <p className="text-gray-700 dark:text-gray-300">
-                <span className="inline-flex items-center justify-center w-6 h-6 bg-blue-500 text-white rounded-full text-xs font-bold mr-2">4</span>
-                <strong>Authorize</strong> 버튼을 클릭하세요
-              </p>
-            </div>
-          </StepCard>
-
-          <StepCard number={7} title="로그인 성공 확인!">
-            <p className="text-gray-700 dark:text-gray-300 mb-2">
-              터미널로 돌아와서 아래 명령어로 확인하세요:
-            </p>
-            <CommandBlock command="gh auth status" />
-            <p className="text-gray-700 dark:text-gray-300 mt-3">
-              아래처럼 나오면 성공입니다 🎉:
-            </p>
-            <div className="bg-gray-900 text-green-400 rounded-lg p-4 font-mono text-sm">
-              <p>✓ Logged in to github.com as <span className="text-yellow-400">your-username</span></p>
-            </div>
-          </StepCard>
-        </div>
-
-        {/* Success Banner */}
-        <div className="bg-gradient-to-r from-green-400 to-blue-500 rounded-xl p-6 text-white text-center shadow-lg">
-          <i className="fas fa-check-circle text-4xl mb-3"></i>
-          <h3 className="text-xl font-bold mb-2">축하합니다! 🎊</h3>
-          <p className="text-white/90">
-            GitHub CLI 설치와 로그인이 완료되었어요!<br />
-            이제 <code className="bg-white/20 px-2 py-0.5 rounded">gh</code> 명령어로 GitHub를 편하게 사용할 수 있습니다.
-          </p>
-        </div>
-
-        {/* Useful Commands */}
-        <div className="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-700">
-          <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-            <i className="fas fa-terminal text-blue-500"></i> 자주 사용하는 명령어
+      {/* 상품 목록 */}
+      <section className="max-w-7xl mx-auto px-4 pb-16">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
+            {selectedCategory === '전체' ? '전체 상품' : selectedCategory}
+            <span className="text-blue-500 ml-2">({filteredProducts.length})</span>
           </h3>
-          <div className="space-y-3">
-            <CommandBlock command="gh repo clone 소유자/저장소명" description="저장소 복제하기" />
-            <CommandBlock command="gh repo create" description="새 저장소 만들기" />
-            <CommandBlock command="gh pr list" description="Pull Request 목록 보기" />
-            <CommandBlock command="gh issue list" description="이슈 목록 보기" />
-          </div>
+          <select className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-600 dark:text-gray-300">
+            <option>인기순</option>
+            <option>낮은 가격순</option>
+            <option>높은 가격순</option>
+            <option>최신순</option>
+          </select>
         </div>
 
-        {/* Footer */}
-        <div className="text-center mt-8 text-gray-500 dark:text-gray-400 text-sm">
-          <p>문제가 있으면 <a href="https://cli.github.com/manual/" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">공식 문서</a>를 참고하세요.</p>
+        {filteredProducts.length === 0 ? (
+          <div className="text-center py-16">
+            <span className="text-6xl mb-4 block">🔍</span>
+            <p className="text-gray-500 dark:text-gray-400 text-lg">검색 결과가 없습니다.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 프로모션 배너 */}
+      <section className="max-w-7xl mx-auto px-4 pb-16">
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="bg-gradient-to-br from-orange-400 to-pink-500 rounded-2xl p-8 text-white">
+            <span className="text-4xl mb-3 block">🔥</span>
+            <h4 className="text-2xl font-bold mb-2">타임 세일</h4>
+            <p className="text-white/80 mb-4">매일 오후 2시! 최대 50% 할인</p>
+            <button className="bg-white text-orange-500 px-6 py-2 rounded-full font-bold hover:bg-orange-100 transition-colors">
+              바로 가기 →
+            </button>
+          </div>
+          <div className="bg-gradient-to-br from-green-400 to-teal-500 rounded-2xl p-8 text-white">
+            <span className="text-4xl mb-3 block">🎁</span>
+            <h4 className="text-2xl font-bold mb-2">신규 회원 혜택</h4>
+            <p className="text-white/80 mb-4">가입 즉시 5,000원 쿠폰 + 무료배송</p>
+            <button className="bg-white text-green-500 px-6 py-2 rounded-full font-bold hover:bg-green-100 transition-colors">
+              가입하기 →
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* 푸터 */}
+      <footer className="bg-gray-900 text-gray-400 py-12">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-store text-white text-sm"></i>
+                </div>
+                <span className="text-white font-bold text-lg">MyShop</span>
+              </div>
+              <p className="text-sm">당신의 스타일을 더 특별하게 만들어 드립니다.</p>
+            </div>
+            <div>
+              <h5 className="text-white font-semibold mb-3">고객 서비스</h5>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#" className="hover:text-white transition-colors">자주 묻는 질문</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">배송 안내</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">교환/반품</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">1:1 문의</a></li>
+              </ul>
+            </div>
+            <div>
+              <h5 className="text-white font-semibold mb-3">회사 정보</h5>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#" className="hover:text-white transition-colors">회사 소개</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">이용약관</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">개인정보처리방침</a></li>
+              </ul>
+            </div>
+            <div>
+              <h5 className="text-white font-semibold mb-3">연락처</h5>
+              <ul className="space-y-2 text-sm">
+                <li><i className="fas fa-phone mr-2"></i>1588-0000</li>
+                <li><i className="fas fa-envelope mr-2"></i>help@myshop.com</li>
+                <li><i className="fas fa-clock mr-2"></i>평일 09:00 ~ 18:00</li>
+              </ul>
+              <div className="flex gap-3 mt-4">
+                <a href="#" className="w-8 h-8 bg-gray-700 hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors">
+                  <i className="fab fa-instagram text-white text-sm"></i>
+                </a>
+                <a href="#" className="w-8 h-8 bg-gray-700 hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors">
+                  <i className="fab fa-facebook-f text-white text-sm"></i>
+                </a>
+                <a href="#" className="w-8 h-8 bg-gray-700 hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors">
+                  <i className="fab fa-youtube text-white text-sm"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 pt-6 text-center text-sm">
+            <p>© 2026 MyShop. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* 장바구니 사이드 패널 */}
+      {showCart && (
+        <div className="fixed inset-0 z-50">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowCart(false)}></div>
+          <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-gray-800 shadow-2xl flex flex-col">
+            {/* 장바구니 헤더 */}
+            <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700">
+              <h3 className="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                <i className="fas fa-shopping-cart text-blue-500"></i>
+                장바구니
+                <span className="text-sm font-normal text-gray-500">({cart.length}개)</span>
+              </h3>
+              <button onClick={() => setShowCart(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                <i className="fas fa-times text-gray-500"></i>
+              </button>
+            </div>
+
+            {/* 장바구니 목록 */}
+            <div className="flex-1 overflow-y-auto p-5">
+              {cart.length === 0 ? (
+                <div className="text-center py-16">
+                  <span className="text-6xl block mb-4">🛒</span>
+                  <p className="text-gray-500 dark:text-gray-400">장바구니가 비어있습니다.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {cart.map((item, index) => (
+                    <div key={index} className="flex items-center gap-3 bg-gray-50 dark:bg-gray-700 rounded-xl p-3">
+                      <span className="text-3xl">{item.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-800 dark:text-white text-sm truncate">{item.name}</p>
+                        <p className="text-blue-500 font-bold text-sm">{formatPrice(item.price)}</p>
+                      </div>
+                      <button
+                        onClick={() => removeFromCart(index)}
+                        className="w-7 h-7 flex items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 text-red-500 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+                      >
+                        <i className="fas fa-times text-xs"></i>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 장바구니 하단 (결제) */}
+            {cart.length > 0 && (
+              <div className="border-t border-gray-200 dark:border-gray-700 p-5">
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-gray-600 dark:text-gray-400">총 결제금액</span>
+                  <span className="text-2xl font-bold text-gray-800 dark:text-white">{formatPrice(cartTotal)}</span>
+                </div>
+                <button className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3.5 rounded-xl font-bold hover:opacity-90 transition-opacity shadow-lg">
+                  결제하기 <i className="fas fa-arrow-right ml-2"></i>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
